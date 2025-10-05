@@ -1,0 +1,107 @@
+# Model Configuration for ATAG-based X-ray Report Generation
+
+# Visual Encoder Configuration
+visual_encoder:
+  backbone: "densenet121"
+  pretrained: true
+  freeze_backbone: false
+  feature_dim: 1024
+  dropout: 0.2
+
+# Graph Configuration
+graph:
+  node_types:
+    - "abnormality"
+    - "attribute"
+  edge_types:
+    - "modify"
+    - "located_at"
+  max_nodes: 50
+  node_feature_dim: 768
+  edge_feature_dim: 128
+
+# Graph Encoder Configuration
+graph_encoder:
+  model_type: "GAT"  # Graph Attention Network
+  hidden_dim: 512
+  num_layers: 3
+  num_heads: 8
+  dropout: 0.1
+  activation: "relu"
+  residual: true
+
+# Decoder Configuration
+decoder:
+  type: "hierarchical_lstm"  # or "transformer"
+  
+  # LSTM Decoder
+  lstm:
+    sentence_hidden_dim: 512
+    word_hidden_dim: 512
+    attention_dim: 256
+    vocab_size: 10000
+    max_seq_length: 200
+    max_sent_length: 20
+    dropout: 0.2
+    
+  # Transformer Decoder (alternative)
+  transformer:
+    d_model: 512
+    nhead: 8
+    num_layers: 6
+    dim_feedforward: 2048
+    dropout: 0.1
+    max_seq_length: 200
+
+# ATAG Construction
+atag:
+  abnormalities:
+    - "pneumonia"
+    - "pneumothorax"
+    - "pleural_effusion"
+    - "atelectasis"
+    - "cardiomegaly"
+    - "consolidation"
+    - "edema"
+    - "emphysema"
+    - "fibrosis"
+    - "mass"
+    - "nodule"
+    - "infiltration"
+  
+  attributes:
+    location:
+      - "left_lung"
+      - "right_lung"
+      - "bilateral"
+      - "upper_lobe"
+      - "middle_lobe"
+      - "lower_lobe"
+      - "cardiac"
+      - "mediastinal"
+    
+    severity:
+      - "mild"
+      - "moderate"
+      - "severe"
+    
+    laterality:
+      - "left"
+      - "right"
+      - "bilateral"
+
+# Loss Functions
+loss:
+  classification:
+    type: "weighted_bce"
+    pos_weight: 2.0
+  
+  generation:
+    type: "cross_entropy"
+    label_smoothing: 0.1
+  
+  # Multi-task loss weights
+  weights:
+    abnormality_classification: 1.0
+    attribute_classification: 0.5
+    report_generation: 2.0
